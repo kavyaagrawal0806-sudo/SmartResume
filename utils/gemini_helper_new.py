@@ -338,14 +338,9 @@ Resume:
 
     try:
         err_check = json.loads(clean)
-
-        if "error" in err_check:
-            return [{
-                "number": 1,
-                "type": "Error",
-                "question": f"Gemini API Error: {err_check['error']}"
-            }]
-
+        if err_check.get("error") == "QUOTA_EXCEEDED":
+            return [{"number": 1, "type": "Error",
+                     "question": "QUOTA_EXCEEDED: Free tier limit reached. Wait 24h or upgrade."}]
     except (json.JSONDecodeError, AttributeError):
         pass
 
