@@ -176,15 +176,19 @@ Resume Text:
 
     try:
         error_data = json.loads(clean)
-        if "error" in error_data:
+        if error_data.get("error") == "QUOTA_EXCEEDED":
+            return _safe_parsed({}), _quota_score(
+                "Free tier limit reached. Wait and try again."
+            )
+        elif "error" in error_data:
             message = error_data["error"]
-
             return _safe_parsed({}), {
                 "score": 0,
                 "strengths": [],
                 "weaknesses": [f"Gemini API Error: {message}"],
                 "verdict": "AI analysis failed. Please check API configuration."
             }
+            
     except (json.JSONDecodeError, AttributeError):
         pass
 
@@ -246,39 +250,45 @@ Resume:
 \"\"\"{resume_text}\"\"\"
 """
 
-    raw   = ask_gemini(prompt)
+    _default = {
+        "match_score": 0,
+        "matched_keywords": [],
+        "missing_keywords": [],
+        "recommended_keywords": [],
+        "match_verdict": "",
+    }
+
+    
+    raw = ask_gemini(prompt)
     clean = _clean_json(raw)
 
     try:
         error_data = json.loads(clean)
-        if "error" in error_data:
+
+        if error_data.get("error") == "QUOTA_EXCEEDED":
+            return {
+                **_default,
+                "match_verdict": "Gemini API quota limit reached."
+            }
+
+        elif "error" in error_data:
             return {
                 **_default,
                 "match_verdict": f"Gemini API Error: {error_data['error']}"
             }
-    except (json.JSONDecodeError, AttributeError):
-        pass
 
-    _default = {
-        "match_score":          0,
-        "matched_keywords":     [],
-        "missing_keywords":     [],
-        "recommended_keywords": [],
-        "match_verdict":        "",
-    }
-
-    try:
-        err_check = json.loads(clean)
-        if err_check.get("error") == "QUOTA_EXCEEDED":
-            return {**_default, "match_verdict": "QUOTA_EXCEEDED"}
     except (json.JSONDecodeError, AttributeError):
         pass
 
     try:
         result = json.loads(clean)
         return {**_default, **result}
+
     except json.JSONDecodeError:
-        return {**_default, "match_verdict": "Could not parse response. Try again."}
+        return {
+            **_default,
+            "match_verdict": "Could not parse response. Try again."
+        }
 
 
 # ═══════════════════════════════════════════════════
