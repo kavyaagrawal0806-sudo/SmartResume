@@ -175,6 +175,20 @@ Resume Text:
     clean = _clean_json(raw)
 
     try:
+        error_data = json.loads(clean)
+        if "error" in error_data:
+            message = error_data["error"]
+
+            return _safe_parsed({}), {
+                "score": 0,
+                "strengths": [],
+                "weaknesses": [f"Gemini API Error: {message}"],
+                "verdict": "AI analysis failed. Please check API configuration."
+            }
+    except (json.JSONDecodeError, AttributeError):
+        pass
+
+    try:
         err_check = json.loads(clean)
         if err_check.get("error") == "QUOTA_EXCEEDED":
             return _safe_parsed({}), _quota_score(
