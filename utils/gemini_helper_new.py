@@ -19,7 +19,7 @@ if not api_key:
 
 genai.configure(api_key=api_key)
 model = genai.GenerativeModel(
-    "gemini-2.5-flash",
+    "gemini-3.5-flash-lite",
     generation_config=genai.types.GenerationConfig(
         temperature=0.0,
         top_p=1.0,
