@@ -249,6 +249,16 @@ Resume:
     raw   = ask_gemini(prompt)
     clean = _clean_json(raw)
 
+    try:
+        error_data = json.loads(clean)
+        if "error" in error_data:
+            return {
+                **_default,
+                "match_verdict": f"Gemini API Error: {error_data['error']}"
+            }
+    except (json.JSONDecodeError, AttributeError):
+        pass
+
     _default = {
         "match_score":          0,
         "matched_keywords":     [],
