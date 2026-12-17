@@ -2,8 +2,7 @@
 
 SmartResume AI is a Streamlit web app that uses Google's Gemini API to help you analyze, score, and improve your resume — and prep for the job you're applying to.
 
-**Live demo:** https://smartairesume.streamlit.app/
-
+**Live demo:** https://smartresume-p6yqoqwusxzbcbxurmj7z4.streamlit.app/
 ## Features
 
 - **Resume Parsing & Scoring** — Upload a PDF resume and get a structured breakdown (skills, education, experience, projects, certifications, achievements) plus an overall quality score.
